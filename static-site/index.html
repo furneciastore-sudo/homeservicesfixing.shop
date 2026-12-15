@@ -32,15 +32,18 @@ main{max-width:1180px;margin:auto;padding:42px 20px 70px} .grid{display:grid;gri
 <section class="box"><h2>Honest disclosure</h2><p>HomeServicesFixing.shop is a lead-generation website connecting homeowners with independent local providers. We are not the contractor, do not perform the work ourselves, and do not guarantee availability, arrival time or price in every ZIP code.</p></section>
 </main><footer>HomeServicesFixing.shop · Independent local provider connection · Confirm licence, insurance, price and warranty before work.</footer><script>
 document.addEventListener('DOMContentLoaded',function(){
+ var offerMap={hvac:'hvac',plumbing:'plumbing',electrician:'electrical','garage-door-repair':'garage-door',roofing:'roofing','appliance-repair':'appliance',locksmith:'locksmith'};
  document.querySelectorAll('.zip form').forEach(function(form){
   var box=form.closest('.zip'); var result=document.createElement('div'); result.setAttribute('aria-live','polite'); result.style.cssText='margin-top:14px;padding:14px;border-radius:12px;background:#eff6ff;display:none'; box.appendChild(result);
   form.addEventListener('submit',async function(e){e.preventDefault(); var zip=(form.querySelector('input').value||'').trim(); result.style.display='block';
    if(!/^\d{5}$/.test(zip)){result.innerHTML='<strong>Please enter a valid 5-digit ZIP code.</strong>';return;}
-   result.innerHTML='Checking coverage for <strong>'+zip+'</strong>...';
-   try{var svc=form.dataset.service||'hvac'; var res=await fetch('/assets/coverage/'+svc+'.json'); var data=await res.json(); var hit=data.find(function(x){return x.zip===zip;});
-    if(hit){result.innerHTML='<strong style="color:#15803d">Good news — service may be available in '+hit.city+', '+hit.state+' '+zip+'.</strong><br>Call now and confirm arrival window, diagnostic fee and written price with the independent local provider.';}
-    else{result.innerHTML='<strong style="color:#b45309">We could not confirm coverage for '+zip+' yet.</strong><br>Coverage changes by provider and ZIP code. Call to check nearby availability, or try a nearby ZIP code.';}
-   }catch(err){result.innerHTML='<strong>Coverage check could not load.</strong><br>Please call and confirm availability for '+zip+'.';}
+   result.innerHTML='Checking live LeadSmart coverage for <strong>'+zip+'</strong>...';
+   try{var svc=form.dataset.service||'hvac'; var offer=offerMap[svc]||svc;
+    var url='https://helpful-tortoise-775.convex.site/api/v1/coverage?offer_key='+encodeURIComponent(offer)+'&zip_prefix='+zip+'&limit=20';
+    var res=await fetch(url); var data=await res.json(); var hit=(data.rows||[]).find(function(x){return x.zip===zip;});
+    if(hit){result.innerHTML='<strong style="color:#15803d">Good news — LeadSmart coverage found in '+hit.city+', '+hit.state+' '+zip+'.</strong><br>Call now and confirm arrival window, diagnostic fee and written price with the independent local provider.';}
+    else{result.innerHTML='<strong style="color:#b45309">LeadSmart coverage not confirmed for '+zip+' for this service yet.</strong><br>Coverage changes by ZIP code and provider. Call to check nearby availability, or try a nearby ZIP code.';}
+   }catch(err){result.innerHTML='<strong>Live coverage check could not load.</strong><br>Please call and confirm availability for '+zip+'.';}
   });
  });
 });
