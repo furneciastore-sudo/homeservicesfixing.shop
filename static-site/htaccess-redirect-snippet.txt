@@ -1,0 +1,13 @@
+# PROPOSED SNIPPET ONLY - do not replace the whole .htaccess.
+# First back up and read the live .htaccess in public_html, then insert
+# these rules at the top inside the existing file, after preview + Mahtab yes.
+# Purpose: one canonical homepage https://homeservicesfixing.shop/
+RewriteEngine On
+
+# www -> apex (keep path and query)
+RewriteCond %{HTTP_HOST} ^www\.homeservicesfixing\.shop$ [NC]
+RewriteRule ^(.*)$ https://homeservicesfixing.shop/$1 [R=301,L,QSA]
+
+# /index.html -> / (homepage only, not other .html pages)
+RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+RewriteRule ^index\.html$ https://homeservicesfixing.shop/ [R=301,L]
